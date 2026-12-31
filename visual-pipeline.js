@@ -111,6 +111,25 @@ export class ApexVisualPipeline {
       target.position.set(x, 0.0, -24);
       this.car.add(beam, target); beam.target = target;
       this.headlightMeshes.push(led);
+
+      // Lightweight forward light volume. This is a fog-scattering approximation,
+      // not a true volumetric ray-marched effect; keep opacity low for mobile GPUs.
+      const beam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 2.6, 28, 20, 1, true),
+        new THREE.MeshBasicMaterial({
+          color: 0xc9eaff,
+          transparent: true,
+          opacity: 0.045,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+          toneMapped: false
+        })
+      );
+      beam.rotation.x = -Math.PI / 2;
+      beam.position.set(x, 0.72, -14);
+      beam.renderOrder = 2;
+      this.car.add(beam);
     }
     // Rear brake glow and red calipers are intentionally subtle.
     for (const x of [-1.12, 1.12]) for (const z of [-1.42, 1.42]) {
