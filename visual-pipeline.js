@@ -83,7 +83,8 @@ export class ApexVisualPipeline {
     this.car.traverse(o => {
       if (!o.isMesh) return;
       const n = o.name.toLowerCase();
-      if (n.includes("glass") || n.includes("window") || n.includes("cab")) o.material = glass;
+      if (n.includes("headlight") || n.includes("taillight") || n.includes("brake_caliper") || n.includes("wheel_rim")) { /* keep dedicated emissive and metallic component material */ }
+      else if (n.includes("glass") || n.includes("window") || n.includes("cab")) o.material = glass;
       else if (n.includes("wheel") || n.includes("tyre") || n.includes("tire")) o.material = rubber;
       else if (n.includes("wing") || n.includes("spoiler") || n.includes("diffuser") || n.includes("carbon") || n.includes("roof")) o.material = carbon;
       else o.material = paint;
