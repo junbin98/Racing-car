@@ -1,36 +1,135 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>APEX GT3 SHOWCASE</title><style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d14;color:#eef4ff;font-family:system-ui,Arial}canvas{display:block}#hud{position:fixed;inset:14px 14px auto;display:flex;justify-content:space-between;pointer-events:none;gap:10px;text-shadow:0 2px 8px #000} .panel{background:#07111dcc;border:1px solid #8ba5c455;border-radius:12px;padding:10px 14px;backdrop-filter:blur(8px);font-weight:700;letter-spacing:.08em}.big{font-size:26px;color:#7ee7ff}.small{font-size:11px;color:#9fb4ca}#center{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse,#08111b99,#02060dcc)}#start{border:1px solid #8beaff;background:linear-gradient(135deg,#1d9fc0,#07506d);color:white;padding:18px 34px;border-radius:12px;font-size:18px;font-weight:900;letter-spacing:.14em;box-shadow:0 0 35px #16cfff55}#title{font-size:clamp(30px,7vw,64px);font-weight:1000;letter-spacing:.12em;text-align:center;margin-bottom:8px}#sub{text-align:center;color:#b8cadb;letter-spacing:.25em;font-size:11px;margin-bottom:28px}#controls{position:fixed;inset:auto 16px 18px;display:flex;justify-content:space-between;pointer-events:none}.cluster{display:flex;gap:10px;align-items:end}.ctrl{pointer-events:auto;width:68px;height:68px;border-radius:50%;border:1px solid #c4e8ff88;background:#10283bbd;color:white;font-size:22px;font-weight:900;touch-action:none;user-select:none}.ctrl:active{background:#1386aacc}.hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font-size:10px;color:#d4e6f5aa;white-space:nowrap;pointer-events:none}@media(min-width:800px){#controls{opacity:.35}.ctrl{width:58px;height:58px}}
-</style></head><body><div id="hud"><div class="panel"><div class="small">APEX GT3 • CIRCUIT SERIES</div><div>POS <span class="big" id="pos">02/06</span>　LAP <span class="big" id="lap">1/3</span></div></div><div class="panel" style="text-align:right"><div class="big"><span id="speed">000</span> <span style="font-size:12px">KM/H</span></div><div>GEAR <span id="gear">1</span>　<span id="time">00:00.0</span></div></div></div><div id="center"><div><div id="title">APEX GT3</div><div id="sub">RACE THE LIMIT • GT3 SHOWCASE</div><button id="start">START ENGINE</button></div></div><div id="controls"><div class="cluster"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="right">▶</button></div><div class="cluster"><button class="ctrl" data-key="brake">▼</button><button class="ctrl" data-key="gas">▲</button></div></div><div class="hint">WASD / ARROWS TO DRIVE · SPACE TO BRAKE · C TO CHANGE CAMERA</div>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>APEX GT3 | Sunset River Circuit</title>
+<style>
+:root{--cyan:#8eeaff;--glass:rgba(5,13,23,.62)}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10151e;color:#eef7ff;font-family:Inter,system-ui,Arial}canvas{display:block}
+#hud{position:fixed;inset:18px 18px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none;text-shadow:0 2px 12px #000}
+.panel{background:var(--glass);border:1px solid #d6edff35;border-radius:12px;padding:11px 15px;backdrop-filter:blur(14px);box-shadow:0 10px 35px #0003;font-size:11px;letter-spacing:.12em;font-weight:750}
+.brand{font-size:10px;letter-spacing:.25em;color:#b9d7e9;margin-bottom:6px}.metric{font-size:27px;letter-spacing:.02em;color:var(--cyan)}.unit{font-size:10px;color:#b9c9d7}
+#center{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,#05091435,#050914a8);z-index:5}
+#intro{width:min(90vw,520px);text-align:center;padding:30px 24px;border:1px solid #d9efff35;border-radius:18px;background:linear-gradient(145deg,#101e2bd9,#07101bd9);backdrop-filter:blur(18px);box-shadow:0 25px 90px #0008}
+#title{font-size:clamp(38px,8vw,72px);font-weight:950;letter-spacing:.14em;line-height:1}#subtitle{font-size:10px;letter-spacing:.34em;color:#b8d1e2;margin:12px 0 28px}
+#start{border:1px solid #a6edff;background:linear-gradient(120deg,#1594b5,#07516b);color:white;padding:16px 30px;border-radius:8px;font-size:13px;font-weight:900;letter-spacing:.2em;box-shadow:0 0 35px #27c8ed45}
+#note{margin-top:20px;color:#8fa8b9;font-size:10px;letter-spacing:.12em}
+#controls{position:fixed;inset:auto 18px 18px;display:flex;justify-content:space-between;z-index:3;pointer-events:none}.cluster{display:flex;gap:10px;align-items:end}.ctrl{pointer-events:auto;width:66px;height:66px;border:1px solid #d6efff70;border-radius:16px;background:#0a1b2bc9;color:white;font-size:22px;font-weight:800;touch-action:none;user-select:none;backdrop-filter:blur(8px)}.ctrl:active{background:#087b9d}
+#hint{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);color:#d6e6efb5;font-size:10px;letter-spacing:.13em;white-space:nowrap;pointer-events:none}
+#cam{position:fixed;right:18px;top:104px;z-index:2;border:1px solid #d6efff55;border-radius:9px;background:#071522aa;color:#eaf7ff;padding:10px 13px;font-size:10px;letter-spacing:.14em}
+@media(max-width:700px){#hud{inset:10px 10px auto}.panel{padding:8px 10px}.metric{font-size:22px}.ctrl{width:62px;height:62px}.brand{font-size:8px}#hint{display:none}#cam{top:90px;right:10px}}
+</style>
+</head><body>
+<div id="hud">
+ <div class="panel"><div class="brand">APEX MOTORSPORT / GT3 CLASS</div><div>POS <span class="metric" id="pos">01/06</span>　LAP <span class="metric" id="lap">1/3</span></div></div>
+ <div class="panel" style="text-align:right"><div><span class="metric" id="speed">000</span> <span class="unit">KM/H</span></div><div>GEAR <span id="gear">N</span>　<span id="time">00:00.0</span></div></div>
+</div>
+<button id="cam">CAM / CHASE</button>
+<div id="center"><div id="intro"><div id="title">APEX GT3</div><div id="subtitle">GOLDEN HOUR · RIVERSIDE GRAND PRIX</div><button id="start">START ENGINE</button><div id="note">WASD / ARROWS TO DRIVE · SPACE TO BRAKE · C CAMERA</div></div></div>
+<div id="controls"><div class="cluster"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="right">▶</button></div><div class="cluster"><button class="ctrl" data-key="brake">▼</button><button class="ctrl" data-key="gas">▲</button></div></div>
+<div id="hint">WASD / ARROWS TO DRIVE · SPACE TO BRAKE · C TO CHANGE CAMERA</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { ApexVisualPipeline } from './visual-pipeline.js';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc5dc);scene.fog=new THREE.Fog(0x9bc5dc,90,330);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,700);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe6f6ff,0x40533b,2));const sun=new THREE.DirectionalLight(0xfff1d8,3);sun.position.set(-45,75,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
-const mat=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const grass=mat(0x486e4b),road=mat(0x252b31,.94),line=mat(0xe8edf0),red=mat(0xe52d37,.28,.65),black=mat(0x10151c,.4,.45),glass=mat(0x152c3b,.18,.5),white=mat(0xf4f4ed,.3,.2);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
-const R=43,W=12;const ring=new THREE.Mesh(new THREE.RingGeometry(R-W/2,R+W/2,180),road);ring.rotation.x=-Math.PI/2;ring.position.y=.02;ring.receiveShadow=true;scene.add(ring);
-for(const rr of [R-W/2+.35,R+W/2-.35]){const l=new THREE.Mesh(new THREE.TorusGeometry(rr,.18,6,180),line);l.rotation.x=Math.PI/2;l.position.y=.12;scene.add(l)}
-for(let i=0;i<72;i++){let a=i*Math.PI*2/72;let b=new THREE.Mesh(new THREE.BoxGeometry(1.1,.16,1.1),i%2?white:red);b.position.set(Math.cos(a)*(R-W/2+.8),.22,Math.sin(a)*(R-W/2+.8));scene.add(b)}
-const trees=new THREE.Group();for(let i=0;i<100;i++){let a=i*2.399,r=65+(i%9)*5;let x=Math.cos(a)*r,z=Math.sin(a)*r;let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,3,7),mat(0x59402d));trunk.position.set(x,1.5,z);let crown=new THREE.Mesh(new THREE.ConeGeometry(2.2,6,7),mat(i%3?0x245239:0x315f43));crown.position.set(x,5,z);crown.castShadow=true;trees.add(trunk,crown)}scene.add(trees);
-function makeCar(color){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(2.25,.72,4.5),mat(color,.25,.65));body.name='car_body';body.position.y=.85;body.castShadow=true;g.add(body);const hood=new THREE.Mesh(new THREE.BoxGeometry(2.12,.18,1.25),mat(color,.25,.55));hood.name='car_hood';hood.position.set(0,1.2,-1.3);g.add(hood);const cab=new THREE.Mesh(new THREE.BoxGeometry(1.65,.72,1.85),glass);cab.name='car_glass';cab.position.set(0,1.48,.15);cab.castShadow=true;g.add(cab);const roof=new THREE.Mesh(new THREE.BoxGeometry(1.68,.12,1.5),black);roof.name='car_carbon_roof';roof.position.set(0,1.86,.15);g.add(roof);const wing=new THREE.Mesh(new THREE.BoxGeometry(2.5,.12,.45),black);wing.name='car_spoiler';wing.position.set(0,1.55,2.05);g.add(wing);for(let x of [-1.17,1.17])for(let z of [-1.45,1.45]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.24,16),black);w.name='wheel';w.rotation.z=Math.PI/2;w.position.set(x,.48,z);g.add(w)}for(let x of [-.72,.72]){let lamp=new THREE.Mesh(new THREE.BoxGeometry(.42,.16,.08),white);lamp.position.set(x,1.05,-2.28);g.add(lamp)}return g}
-const player=makeCar(0x087ca8);scene.add(player);const bots=[];for(let i=0;i<5;i++){let c=makeCar([0xd52b32,0xe6e8ec,0x20242c,0xd8a52b,0x6d48a8][i]);scene.add(c);bots.push({mesh:c,a:i*1.05+.8,s:.24+Math.random()*.1})}
-const visual = new ApexVisualPipeline({scene,camera,renderer,car:player});
-let angle=0,speed=0,steer=0,started=false,camMode=0,lap=1,lapAngle=0,last=performance.now(),elapsed=0;const keys={};const touch={};const $=id=>document.getElementById(id);
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')e.preventDefault();if(e.key.toLowerCase()==='c')camMode=1-camMode});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-document.querySelectorAll('.ctrl').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();touch[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>touch[k]=false))});
-$('start').onclick=()=>{$('center').style.display='none';started=true};
-function held(k){return !!(keys[k]||touch[k])}
-function trackPos(a,r=R){return new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r)}
-function updateCar(obj,a){obj.position.set(Math.cos(a)*R,.05,Math.sin(a)*R);obj.rotation.y=-a-Math.PI/2}
-updateCar(player,angle);
-function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;if(started){let gas=held('w')||held('arrowup')||held('gas'),brake=held(' ')||held('s')||held('arrowdown')||held('brake'),left=held('a')||held('arrowleft')||held('left'),right=held('d')||held('arrowright')||held('right');speed+=((gas?34:0)-(brake?65:0)-(gas?0:8))*dt;speed=THREE.MathUtils.clamp(speed,0,285);let turn=(right?1:0)-(left?1:0);steer=THREE.MathUtils.damp(steer,turn,5,dt);angle+=steer*(.012+speed*.000055)*dt*60;lapAngle+=speed*dt/ (2*Math.PI*R)*.35;if(lapAngle>=1){lapAngle=0;lap=Math.min(3,lap+1);$('lap').textContent=lap+'/3'}elapsed+=dt}
-updateCar(player,angle);bots.forEach(b=>{b.a+=b.s*dt;updateCar(b.mesh,b.a)});
-let target;if(camMode===0){target=player.position.clone().add(new THREE.Vector3(-Math.cos(angle)*10,6,-Math.sin(angle)*10));camera.position.lerp(target,.09);camera.lookAt(player.position.x,1,player.position.z)}else{camera.position.lerp(new THREE.Vector3(player.position.x,35,player.position.z),.08);camera.lookAt(player.position)}
-$('speed').textContent=String(Math.round(speed)).padStart(3,'0');$('gear').textContent= speed<5?'N':Math.min(6,Math.floor(speed/48)+1);$('time').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+(elapsed%60).toFixed(1).padStart(4,'0');visual.update({dt,speed,steering:steer});visual.render()}
-requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();visual.resize(innerWidth,innerHeight)});
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xe5a783);
+scene.fog=new THREE.FogExp2(0xc98d70,0.00135);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1200);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+
+const mat=(color,roughness=.7,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const asphalt=mat(0x292d31,.94), edge=mat(0xd5d5ce,.75), white=mat(0xf0eee5,.55), yellow=mat(0xe6b65b,.5);
+const grass=mat(0x536b4d,.95), rock=mat(0x65645e,.96), bark=mat(0x554032), leafA=mat(0x294b3a),leafB=mat(0x496344);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,1100),grass);ground.rotation.x=-Math.PI/2;ground.position.set(0,-.55,280);ground.receiveShadow=true;scene.add(ground);
+
+// A gently bending riverside road, built as a real ribbon mesh.
+const roadCenter=z=>Math.sin(z*.006)*13+Math.sin(z*.014)*2.2;
+const roadSlope=z=>(roadCenter(z+.2)-roadCenter(z-.2))/.4;
+function ribbon(width,y,z0,z1,segments,material){
+ const vertices=[],indices=[];
+ for(let i=0;i<=segments;i++){const z=z0+(z1-z0)*i/segments,x=roadCenter(z),s=roadSlope(z),n=1/Math.sqrt(1+s*s),nx=n,nz=-s*n;
+  vertices.push(x-nx*width/2,y,z-nz*width/2,x+nx*width/2,y,z+nz*width/2);
+  if(i<segments){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2)}
+ }
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();
+ const mesh=new THREE.Mesh(g,material);mesh.receiveShadow=true;mesh.castShadow=false;scene.add(mesh);return mesh;
+}
+ribbon(17,.02,-80,680,360,asphalt);ribbon(1.1,.045,-80,680,360,edge);
+for(let side of [-1,1]){const railGeo=new THREE.BoxGeometry(.22,.65,740);const rail=new THREE.Mesh(railGeo,mat(0x8d9699,.38,.7));rail.position.set(side*10.2,.65,290);rail.castShadow=true;scene.add(rail);
+ for(let z=-70;z<680;z+=8){const post=new THREE.Mesh(new THREE.BoxGeometry(.18,.8,.18),mat(0x7b8589,.5,.55));post.position.set(roadCenter(z)+side*10,.38,z);post.castShadow=true;scene.add(post)}
+}
+for(let z=-65;z<680;z+=11){const x=roadCenter(z);const dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.025,4.6),yellow);dash.position.set(x,.065,z);scene.add(dash)}
+for(let z=-70;z<680;z+=9){for(let side of [-1,1]){const curb=new THREE.Mesh(new THREE.BoxGeometry(1.1,.13,4.3),((Math.floor(z/9)+(side>0?1:0))%2)?white:mat(0xb72d2d));curb.position.set(roadCenter(z)+side*8.55,.11,z);scene.add(curb)}}
+
+// River on the right of the racing line; long enough to remain in view.
+const normal=new THREE.TextureLoader().load('https://threejs.org/examples/textures/waternormals.jpg');
+normal.wrapS=normal.wrapT=THREE.RepeatWrapping;
+const water=new Water(new THREE.PlaneGeometry(74,820),{textureWidth:512,textureHeight:512,waterNormals:normal,sunDirection:new THREE.Vector3(-.45,.8,.25).normalize(),sunColor:0xffc18c,waterColor:0x16485b,distortionScale:3.2,size:8,fog:true});
+water.rotation.x=-Math.PI/2;water.position.set(65,-.34,285);scene.add(water);
+const riverBank=new THREE.Mesh(new THREE.BoxGeometry(4,.7,830),mat(0x6d6958));riverBank.position.set(25,-.1,285);scene.add(riverBank);
+const farBank=new THREE.Mesh(new THREE.BoxGeometry(5,.8,830),mat(0x5d6253));farBank.position.set(104,-.1,285);scene.add(farBank);
+
+// Distant layered mountains and rocky ridges.
+for(let i=0;i<26;i++){const z=-90+i*29;const h=30+(i%5)*9;const m=new THREE.Mesh(new THREE.ConeGeometry(19+(i%3)*7,h,7),i%2?rock:mat(0x77746c,.98));m.position.set(125+(i%4)*12,h*.42,z);m.scale.z=1.8;m.castShadow=true;scene.add(m)}
+for(let i=0;i<18;i++){const z=-70+i*42;const h=25+(i%4)*10;const m=new THREE.Mesh(new THREE.ConeGeometry(25,h,7),mat(0x59665a,.98));m.position.set(-105-(i%3)*13,h*.42,z);m.scale.z=1.8;scene.add(m)}
+
+// Riverside trees and warm practical lights.
+for(let i=0;i<92;i++){const z=-65+i*8.2;for(const side of [-1,1]){if(side===1&&i%3===0)continue;const x=roadCenter(z)+side*(14+(i%4)*2.1);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,3.1,7),bark);trunk.position.set(x,1.5,z);const crown=new THREE.Mesh(new THREE.SphereGeometry(2.2,8,7),i%2?leafA:leafB);crown.scale.set(1,1.25,1);crown.position.set(x,4,z);trunk.castShadow=crown.castShadow=true;scene.add(trunk,crown)}}
+
+// Bridge across the river in the mid-distance.
+const bridge=new THREE.Group();const deck=new THREE.Mesh(new THREE.BoxGeometry(83,.8,5),mat(0x53585b,.65,.35));deck.position.set(65,5,190);bridge.add(deck);
+for(const x of [29,101]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(1,10,1),mat(0x85847b,.8));pillar.position.set(x,0,190);bridge.add(pillar)}
+const arch=new THREE.Mesh(new THREE.TorusGeometry(35,.22,8,64,Math.PI),mat(0xb7a38a,.5,.65));arch.position.set(65,5,190);arch.rotation.z=Math.PI;bridge.add(arch);scene.add(bridge);
+
+// Trackside lighting poles.
+for(let z=-45;z<650;z+=55){const x=roadCenter(z)-13;const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,7,8),mat(0x303a40,.4,.75));pole.position.set(x,3.5,z);scene.add(pole);const arm=new THREE.Mesh(new THREE.BoxGeometry(1.6,.12,.12),mat(0x303a40,.4,.75));arm.position.set(x+.7,6.8,z);scene.add(arm);const lamp=new THREE.PointLight(0xffc58a,14,22,2);lamp.position.set(x+1.25,6.55,z);scene.add(lamp)}
+
+// Detailed procedural GT3 silhouette: sculpted shell, cabin, wheels, splitter and wing.
+function makeCar(color=0x087ca8){
+ const g=new THREE.Group();const paint=new THREE.MeshPhysicalMaterial({color,metalness:.78,roughness:.2,clearcoat:1,clearcoatRoughness:.045});
+ const dark=mat(0x10151a,.3,.55), glass=new THREE.MeshPhysicalMaterial({color:0x0c1a26,metalness:.12,roughness:.07,transparent:true,opacity:.88,clearcoat:1,clearcoatRoughness:.035,side:THREE.DoubleSide});
+ const rubber=mat(0x090b0d,.9), rim=mat(0x9aa4aa,.24,.85), red=mat(0xa51f25,.35,.6);
+ const profile=new THREE.Shape();profile.moveTo(-1.03,.35);profile.lineTo(-1.12,.56);profile.quadraticCurveTo(-1.08,.78,-.78,.83);profile.lineTo(.75,.83);profile.quadraticCurveTo(1.1,.78,1.12,.53);profile.lineTo(1.02,.35);profile.close();
+ const body=new THREE.Mesh(new THREE.ExtrudeGeometry(profile,{depth:4.25,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.12,bevelThickness:.12}),paint);body.name='car_body';body.geometry.translate(0,0,-2.12);body.castShadow=true;g.add(body);
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(1.92,.12,1.18),paint);hood.position.set(0,.88,-1.35);g.add(hood);
+ const cabinShape=new THREE.Shape();cabinShape.moveTo(-.78,.85);cabinShape.lineTo(-.53,1.55);cabinShape.quadraticCurveTo(0,1.72,.53,1.55);cabinShape.lineTo(.78,.85);cabinShape.close();
+ const cabin=new THREE.Mesh(new THREE.ExtrudeGeometry(cabinShape,{depth:1.7,bevelEnabled:true,bevelSegments:2,bevelSize:.04,bevelThickness:.04}),glass);cabin.name='car_glass';cabin.geometry.translate(0,0,-.85);g.add(cabin);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(1.08,.08,.95),dark);roof.name='car_carbon_roof';roof.position.set(0,1.58,.02);g.add(roof);
+ const splitter=new THREE.Mesh(new THREE.BoxGeometry(2.35,.12,.55),dark);splitter.name='car_diffuser';splitter.position.set(0,.36,-2.2);g.add(splitter);
+ const wing=new THREE.Group();const blade=new THREE.Mesh(new THREE.BoxGeometry(2.55,.13,.5),dark);blade.position.y=1.48;wing.add(blade);for(const x of [-.85,.85]){const st=new THREE.Mesh(new THREE.BoxGeometry(.09,.75,.12),dark);st.position.set(x,1.1,.05);wing.add(st)}wing.name='car_spoiler';g.add(wing);
+ for(const x of [-1.08,1.08])for(const z of [-1.42,1.42]){const tire=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,24),rubber);tire.rotation.z=Math.PI/2;tire.position.set(x,.43,z);tire.name='wheel';tire.castShadow=true;g.add(tire);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.3,20),rim);hub.rotation.z=Math.PI/2;hub.position.copy(tire.position);g.add(hub);const caliper=new THREE.Mesh(new THREE.BoxGeometry(.12,.3,.24),red);caliper.position.set(x*1.02,.48,z);g.add(caliper)}
+ for(const x of [-.76,.76]){const led=new THREE.Mesh(new THREE.BoxGeometry(.38,.1,.06),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xc5eaff,emissiveIntensity:5,toneMapped:false}));led.position.set(x,.82,-2.25);g.add(led);const tail=new THREE.Mesh(new THREE.BoxGeometry(.48,.09,.05),new THREE.MeshStandardMaterial({color:0xff2638,emissive:0xc90020,emissiveIntensity:2,toneMapped:false}));tail.position.set(x,.78,2.2);g.add(tail)}
+ return g;
+}
+const player=makeCar(0x087ca8);scene.add(player);
+const rivals=[];const rivalColors=[0xc92e36,0xe3e5e8,0x222b35,0xd6a13d,0x604a9b];
+for(let i=0;i<5;i++){const car=makeCar(rivalColors[i]);scene.add(car);rivals.push({mesh:car,z:25+i*24,lane:(i%2?1:-1)*(2.3+(i%3)*.7),pace:25+i*1.7})}
+
+const visual=new ApexVisualPipeline({scene,camera,renderer,car:player});
+const $=id=>document.getElementById(id),keys={},touch={};
+let started=false,progress=0,speed=0,steer=0,lap=1,elapsed=0,last=performance.now(),camMode=0,shake=0;
+function setCarPose(car,z,lane=0){const x=roadCenter(z)+lane,dx=roadSlope(z),heading=Math.PI+Math.atan(dx);car.position.set(x,.02,z);car.rotation.y=heading}
+setCarPose(player,0);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')e.preventDefault();if(e.key.toLowerCase()==='c')toggleCam()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function toggleCam(){camMode=1-camMode;$('cam').textContent=camMode?'CAM / SHOWCASE':'CAM / CHASE'}
+$('cam').onclick=toggleCam;
+document.querySelectorAll('.ctrl').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();touch[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>touch[k]=false))});
+function held(...ks){return ks.some(k=>keys[k]||touch[k])}
+$('start').onclick=()=>{$('center').style.display='none';started=true;last=performance.now()};
+function chaseCamera(dt){const q=player.quaternion;const offset=new THREE.Vector3(0,4.4,-10.8).applyQuaternion(q);const desired=player.position.clone().add(offset);camera.position.lerp(desired,1-Math.exp(-4.2*dt));const look=player.position.clone().add(new THREE.Vector3(0,1.05,0)).add(new THREE.Vector3(0,0,7).applyQuaternion(q));camera.lookAt(look);camera.rotation.z=THREE.MathUtils.damp(camera.rotation.z,-steer*.022,4,dt)}
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
+ if(started){const gas=held('w','arrowup','gas'),brake=held(' ','s','arrowdown','brake'),left=held('a','arrowleft','left'),right=held('d','arrowright','right');speed+=((gas?48:0)-(brake?95:0)-(gas?0:13))*dt;speed=THREE.MathUtils.clamp(speed,0,295);const input=(right?1:0)-(left?1:0);steer=THREE.MathUtils.damp(steer,input,4.8,dt);progress+=speed*dt*.72;elapsed+=dt;if(progress>=600){progress-=600;lap=Math.min(3,lap+1);$('lap').textContent=lap+'/3'}}
+ setCarPose(player,progress);rivals.forEach((r,i)=>{let rz=(r.z+progress*.86)%590;setCarPose(r.mesh,rz,r.lane);});
+ chaseCamera(dt);
+ $('speed').textContent=String(Math.round(speed)).padStart(3,'0');$('gear').textContent=speed<4?'N':String(Math.min(6,Math.floor(speed/48)+1));$('time').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+(elapsed%60).toFixed(1).padStart(4,'0');
+ visual.update({dt,speed,steering:steer});visual.render();
+}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>visual.resize(innerWidth,innerHeight));
 </script></body></html>
