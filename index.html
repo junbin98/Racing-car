@@ -66,13 +66,9 @@ for(let side of [-1,1]){const railGeo=new THREE.BoxGeometry(.22,.65,740);const r
 for(let z=-65;z<680;z+=11){const x=roadCenter(z);const dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.025,4.6),yellow);dash.position.set(x,.065,z);scene.add(dash)}
 for(let z=-70;z<680;z+=9){for(let side of [-1,1]){const curb=new THREE.Mesh(new THREE.BoxGeometry(1.1,.13,4.3),((Math.floor(z/9)+(side>0?1:0))%2)?white:mat(0xb72d2d));curb.position.set(roadCenter(z)+side*8.55,.11,z);scene.add(curb)}}
 
-// River on the right of the racing line; long enough to remain in view.
-const normal=new THREE.TextureLoader().load('https://threejs.org/examples/textures/waternormals.jpg');
-normal.wrapS=normal.wrapT=THREE.RepeatWrapping;
-const water=new Water(new THREE.PlaneGeometry(74,820),{textureWidth:512,textureHeight:512,waterNormals:normal,sunDirection:new THREE.Vector3(-.45,.8,.25).normalize(),sunColor:0xffc18c,waterColor:0x16485b,distortionScale:3.2,size:8,fog:true});
-water.rotation.x=-Math.PI/2;water.position.set(65,-.34,285);scene.add(water);
-const riverBank=new THREE.Mesh(new THREE.BoxGeometry(4,.7,830),mat(0x6d6958));riverBank.position.set(25,-.1,285);scene.add(riverBank);
-const farBank=new THREE.Mesh(new THREE.BoxGeometry(5,.8,830),mat(0x5d6253));farBank.position.set(104,-.1,285);scene.add(farBank);
+// River, banks, ripples and planar reflections are created by ApexVisualPipeline.
+
+
 
 // Distant layered mountains and rocky ridges.
 for(let i=0;i<26;i++){const z=-90+i*29;const h=30+(i%5)*9;const m=new THREE.Mesh(new THREE.ConeGeometry(19+(i%3)*7,h,7),i%2?rock:mat(0x77746c,.98));m.position.set(125+(i%4)*12,h*.42,z);m.scale.z=1.8;m.castShadow=true;scene.add(m)}
