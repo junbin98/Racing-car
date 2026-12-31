@@ -132,7 +132,7 @@ export class ApexVisualPipeline {
     );
     normal.wrapS = normal.wrapT = THREE.RepeatWrapping;
     const water = new Water(
-      new THREE.PlaneGeometry(105, 520),
+      new THREE.PlaneGeometry(78, 820),
       {
         textureWidth: this.isMobile() ? 256 : 512,
         textureHeight: this.isMobile() ? 256 : 512,
@@ -147,8 +147,21 @@ export class ApexVisualPipeline {
     );
     water.rotation.x = -Math.PI / 2;
     // River runs parallel to the eastern side of the circular circuit.
-    water.position.set(112, -0.2, 0);
+    water.position.set(65, -0.2, 285);
     this.scene.add(water);
+    // Raised river banks frame the water and prevent the shoreline from disappearing.
+    const bankMaterial = new THREE.MeshStandardMaterial({
+      color: 0x625f53, roughness: 0.94
+    });
+    for (const x of [24.5, 105.5]) {
+      const bank = new THREE.Mesh(
+        new THREE.BoxGeometry(3, 0.65, 830),
+        bankMaterial
+      );
+      bank.position.set(x, -0.12, 285);
+      bank.receiveShadow = true;
+      this.scene.add(bank);
+    }
     this.water = water;
   }
 
@@ -192,7 +205,9 @@ export class ApexVisualPipeline {
       const env = pmrem.fromEquirectangular(hdr);
       this.scene.environment = env.texture;
       this.scene.environmentIntensity = 1.0;
-      hdr.dispose(); pmrem.dispose();
+      // Keep the equirectangular HDRI as the visible sky as well as the IBL source.
+      this.scene.background = hdr;
+      pmrem.dispose();
     } catch (e) {
       console.warn("APEX HDRI unavailable; using sunset lights.", e);
     }
