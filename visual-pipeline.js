@@ -79,10 +79,12 @@ export class ApexVisualPipeline {
       color: 0x161b20, metalness: 0.5, roughness: 0.34,
       envMapIntensity: 1.2
     });
+    const rubber = new THREE.MeshStandardMaterial({ color: 0x090b0e, metalness: 0.02, roughness: 0.88 });
     this.car.traverse(o => {
       if (!o.isMesh) return;
       const n = o.name.toLowerCase();
       if (n.includes("glass") || n.includes("window") || n.includes("cab")) o.material = glass;
+      else if (n.includes("wheel") || n.includes("tyre") || n.includes("tire")) o.material = rubber;
       else if (n.includes("wing") || n.includes("spoiler") || n.includes("diffuser") || n.includes("carbon") || n.includes("roof")) o.material = carbon;
       else o.material = paint;
       o.castShadow = true; o.receiveShadow = true;
@@ -129,7 +131,7 @@ export class ApexVisualPipeline {
     );
     normal.wrapS = normal.wrapT = THREE.RepeatWrapping;
     const water = new Water(
-      new THREE.PlaneGeometry(520, 105),
+      new THREE.PlaneGeometry(105, 520),
       {
         textureWidth: this.isMobile() ? 256 : 512,
         textureHeight: this.isMobile() ? 256 : 512,
