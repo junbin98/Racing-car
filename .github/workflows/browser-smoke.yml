@@ -1,0 +1,68 @@
+name: APEX GT3 browser smoke test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start static server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/apex-server.log 2>&1 &
+          echo $! >/tmp/apex-server.pid
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/apex-server.log
+          exit 1
+      - name: Launch game and check runtime
+        run: |
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({
+              headless: true,
+              args: [
+                '--use-gl=angle',
+                '--use-angle=swiftshader',
+                '--enable-webgl',
+                '--ignore-gpu-blocklist',
+                '--disable-dev-shm-usage'
+              ]
+            });
+            const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+            const pageErrors = [];
+            page.on('pageerror', error => pageErrors.push(error.message));
+            await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+            await page.waitForSelector('canvas', { timeout: 30000 });
+            await page.waitForTimeout(5000);
+            await page.locator('#start').click();
+            await page.waitForTimeout(2500);
+            const canvas = await page.locator('canvas').count();
+            const title = await page.locator('#title').textContent();
+            const startHidden = await page.locator('#center').evaluate(el => getComputedStyle(el).display === 'none');
+            await browser.close();
+            if (canvas !== 1) throw new Error('Expected exactly one WebGL canvas; got ' + canvas);
+            if (title.trim() !== 'APEX GT3') throw new Error('Unexpected game title: ' + title);
+            if (!startHidden) throw new Error('Start button did not dismiss the intro overlay');
+            if (pageErrors.length) throw new Error('Browser runtime errors: ' + pageErrors.join(' | '));
+            console.log('PASS: WebGL canvas created, intro dismissed, no uncaught page errors.');
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
